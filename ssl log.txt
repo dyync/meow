@@ -1,0 +1,3 @@
+sudo apt install openssl -y
+openssl genpkey -algorithm RSA -out key.pem -pkeyopt rsa_keygen_bits:4096
+openssl req -new -x509 -key key.pem -out cert.pem -days 365 -subj "/CN=meowdice.com"

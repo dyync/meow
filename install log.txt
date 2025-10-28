@@ -1,0 +1,112 @@
+sudo apt update
+sudo apt upgrade
+
+... fff
+# Kill the main apt process
+sudo kill 1367
+
+# Also kill the related http process (1387)
+sudo kill 1387
+
+# Clean up any remaining locks
+sudo rm /var/lib/dpkg/lock-frontend
+sudo rm /var/lib/dpkg/lock
+sudo rm /var/cache/apt/archives/lock
+
+# Reconfigure any interrupted packages
+sudo dpkg --configure -a
+
+... (agauin)
+sudo apt upgrade
+
+...
+
+fff
+sudo apt-get update
+sudo apt-get install --fix-missing
+2. Clear the package cache and retry:
+bash
+sudo apt-get clean
+sudo apt-get update
+sudo apt-get upgrade
+
+...fff
+sudo reboot
+sudo apt update
+sudo apt upgrade
+
+sudo apt install nginx -y
+
+.....
+sudo apt update
+sudo apt upgrade
+sudo apt install npm
+npm install -g pm2
+
+pm2 start npm --name "meowdice" -- start
+
+...
+server {
+    listen 80;
+    server_name meowdice.com www.meowdice.com;
+
+    location / {
+        proxy_pass http://localhost:3737;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_cache_bypass $http_upgrade;
+    }
+
+    location /static/ {
+        alias /home/meowdice/public;
+        expires 30d;
+        access_log off;
+    }
+
+    error_page 500 502 503 504 /50x.html;
+    location = /50x.html {
+        root /usr/share/nginx/html;
+    }
+}
+server {
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+
+    ssl_certificate         /etc/ssl/meowdice/cert.pem;
+    ssl_certificate_key     /etc/ssl/meowdice/key.pem;
+
+    server_name meowdice.com www.meowdice.com;
+
+    location / {
+        proxy_pass http://localhost:3737;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_cache_bypass $http_upgrade;
+    }
+
+    location /static/ {
+        alias /home/meowdice/public;
+        expires 30d;
+        access_log off;
+    }
+
+    error_page 500 502 503 504 /50x.html;
+    location = /50x.html {
+        root /usr/share/nginx/html;
+    }
+
+    location ~ /\.ht {
+        deny all;
+    }
+}
+sudo ln -s /etc/nginx/sites-available/nai9.com /etc/nginx/sites-enabled

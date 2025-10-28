@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Dice Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 600px;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+            color: #ffcc00;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+            color: #ddd;
+        }
+        
+        .game-area {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .stat-box {
+            flex: 1;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #ffcc00;
+        }
+        
+        .dice-container {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 20px 0;
+            height: 120px;
+        }
+        
+        .dice {
+            width: 100px;
+            height: 100px;
+            background: white;
+            border-radius: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 3.5rem;
+            color: #333;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            transition: transform 0.5s;
+        }
+        
+        .rolling {
+            animation: roll 0.8s ease-out;
+        }
+        
+        @keyframes roll {
+            0% { transform: rotate(0deg) scale(1); }
+            25% { transform: rotate(90deg) scale(1.1); }
+            50% { transform: rotate(180deg) scale(1); }
+            75% { transform: rotate(270deg) scale(1.1); }
+            100% { transform: rotate(360deg) scale(1); }
+        }
+        
+        .betting-area {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 10px 0;
+        }
+        
+        .bet-controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin: 15px 0;
+        }
+        
+        button {
+            background: #ffcc00;
+            color: #333;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 0 #cc9900;
+        }
+        
+        button:hover {
+            background: #ffd633;
+            transform: translateY(-2px);
+        }
+        
+        button:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #cc9900;
+        }
+        
+        button:disabled {
+            background: #666;
+            color: #999;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: 0 4px 0 #444;
+        }
+        
+        .bet-amount {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #ffcc00;
+            min-width: 80px;
+        }
+        
+        .bet-btn {
+            background: #e74c3c;
+            box-shadow: 0 4px 0 #c0392b;
+            color: white;
+            font-size: 1.3rem;
+            padding: 15px 30px;
+        }
+        
+        .bet-btn:hover {
+            background: #ec7063;
+        }
+        
+        .message {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .win {
+            background: rgba(46, 204, 113, 0.3);
+            color: #2ecc71;
+            animation: pulse 0.5s 3;
+        }
+        
+        .lose {
+            background: rgba(231, 76, 60, 0.3);
+            color: #e74c3c;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .rules {
+            margin-top: 30px;
+            text-align: left;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+        }
+        
+        .rules h2 {
+            margin-bottom: 10px;
+            color: #ffcc00;
+            text-align: center;
+        }
+        
+        .rules ul {
+            padding-left: 20px;
+        }
+        
+        .rules li {
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+        
+        .chip-container {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .chip {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+        
+        .chip:hover {
+            transform: translateY(-5px);
+        }
+        
+        .chip.selected {
+            transform: translateY(-5px);
+            box-shadow: 0 0 0 3px white, 0 0 0 6px #ffcc00;
+        }
+        
+        .chip-10 { background: radial-gradient(circle at 30% 30%, #3498db, #1a5276); }
+        .chip-50 { background: radial-gradient(circle at 30% 30%, #e74c3c, #922b21); }
+        .chip-100 { background: radial-gradient(circle at 30% 30%, #2ecc71, #1e8449); }
+        
+        @media (max-width: 600px) {
+            .dice-container {
+                gap: 15px;
+            }
+            
+            .dice {
+                width: 80px;
+                height: 80px;
+                font-size: 2.8rem;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .stat-value {
+                font-size: 1.6rem;
+            }
+            
+            .chip {
+                width: 50px;
+                height: 50px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎲 Simple Dice Game 🎲</h1>
+        <p class="subtitle">Roll high to win! It's that simple.</p>
+        
+        <div class="game-area">
+            <div class="stats">
+                <div class="stat-box">
+                    <div>BALANCE</div>
+                    <div class="stat-value" id="balance">100</div>
+                </div>
+                <div class="stat-box">
+                    <div>BET AMOUNT</div>
+                    <div class="stat-value" id="bet-amount">10</div>
+                </div>
+                <div class="stat-box">
+                    <div>LAST WIN</div>
+                    <div class="stat-value" id="last-win">0</div>
+                </div>
+            </div>
+            
+            <div class="dice-container">
+                <div class="dice" id="dice1">⚅</div>
+                <div class="dice" id="dice2">⚅</div>
+            </div>
+            
+            <div class="betting-area">
+                <h3>Place Your Bet</h3>
+                
+                <div class="chip-container">
+                    <div class="chip chip-10" data-value="10">$10</div>
+                    <div class="chip chip-50" data-value="20">$20</div>
+                    <div class="chip chip-100" data-value="50">$50</div>
+                </div>
+                
+                <div class="bet-controls">
+                    <button id="decrease-bet">-</button>
+                    <div class="bet-amount" id="current-bet">10</div>
+                    <button id="increase-bet">+</button>
+                </div>
+                <button id="roll-btn" class="bet-btn">ROLL DICE</button>
+            </div>
+            
+            <div class="message" id="message">
+                Place your bet and roll the dice!
+            </div>
+        </div>
+        
+        <div class="rules">
+            <h2>How to Play</h2>
+            <ul>
+                <li>Start with $100</li>
+                <li>Place your bet ($10, $20, or $50)</li>
+                <li>Roll two dice</li>
+                <li><strong>If total is 7 or higher, you WIN your bet</strong></li>
+                <li><strong>If total is 6 or lower, you LOSE your bet</strong></li>
+                <li>Try to get as much money as you can!</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // Game state
+        let balance = 100;
+        let currentBet = 10;
+        let lastWin = 0;
+        let isRolling = false;
+        
+        // DOM elements
+        const balanceElement = document.getElementById('balance');
+        const betAmountElement = document.getElementById('bet-amount');
+        const lastWinElement = document.getElementById('last-win');
+        const currentBetElement = document.getElementById('current-bet');
+        const dice1Element = document.getElementById('dice1');
+        const dice2Element = document.getElementById('dice2');
+        const messageElement = document.getElementById('message');
+        const rollButton = document.getElementById('roll-btn');
+        const decreaseBetButton = document.getElementById('decrease-bet');
+        const increaseBetButton = document.getElementById('increase-bet');
+        const chips = document.querySelectorAll('.chip');
+        
+        // Dice faces (using dice emojis)
+        const diceFaces = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+        
+        // Update UI with current game state
+        function updateUI() {
+            balanceElement.textContent = balance;
+            betAmountElement.textContent = currentBet;
+            lastWinElement.textContent = lastWin;
+            currentBetElement.textContent = currentBet;
+            
+            // Update chip selection
+            chips.forEach(chip => {
+                if (parseInt(chip.dataset.value) === currentBet) {
+                    chip.classList.add('selected');
+                } else {
+                    chip.classList.remove('selected');
+                }
+            });
+            
+            // Enable/disable buttons based on game state
+            rollButton.disabled = isRolling || currentBet > balance || currentBet < 10;
+            decreaseBetButton.disabled = currentBet <= 10;
+            increaseBetButton.disabled = currentBet >= 50 || currentBet >= balance;
+        }
+        
+        // Roll the dice
+        function rollDice() {
+            if (isRolling) return;
+            
+            // Deduct bet from balance
+            balance -= currentBet;
+            updateUI();
+            
+            isRolling = true;
+            messageElement.textContent = "Rolling...";
+            messageElement.className = "message";
+            
+            // Add rolling animation
+            dice1Element.classList.add('rolling');
+            dice2Element.classList.add('rolling');
+            
+            // Simulate dice rolling with random results
+            const rolls = 8; // Number of "rolls" during animation
+            let rollCount = 0;
+            
+            const rollInterval = setInterval(() => {
+                const dice1Value = Math.floor(Math.random() * 6) + 1;
+                const dice2Value = Math.floor(Math.random() * 6) + 1;
+                
+                dice1Element.textContent = diceFaces[dice1Value - 1];
+                dice2Element.textContent = diceFaces[dice2Value - 1];
+                
+                rollCount++;
+                
+                if (rollCount >= rolls) {
+                    clearInterval(rollInterval);
+                    
+                    // Remove rolling animation
+                    dice1Element.classList.remove('rolling');
+                    dice2Element.classList.remove('rolling');
+                    
+                    // Calculate result
+                    const sum = dice1Value + dice2Value;
+                    determineResult(sum, dice1Value, dice2Value);
+                    isRolling = false;
+                    updateUI();
+                }
+            }, 100);
+        }
+        
+        // Determine game result based on dice sum
+        function determineResult(sum, dice1, dice2) {
+            let winAmount = 0;
+            let message = "";
+            let messageClass = "";
+            
+            if (sum >= 7) {
+                // Win - get bet back plus same amount as winnings
+                winAmount = currentBet;
+                balance += currentBet * 2; // Return bet + winnings
+                message = `You win! ${dice1} + ${dice2} = ${sum}. You won $${winAmount}!`;
+                messageClass = "win";
+            } else {
+                // Lose bet
+                winAmount = -currentBet;
+                message = `You lose! ${dice1} + ${dice2} = ${sum}. You lost $${currentBet}.`;
+                messageClass = "lose";
+            }
+            
+            lastWin = winAmount;
+            messageElement.textContent = message;
+            messageElement.className = `message ${messageClass}`;
+            
+            // Check if player is out of money
+            if (balance < 10) {
+                messageElement.textContent = "Game Over! You're out of money. Refresh to play again.";
+                messageElement.className = "message lose";
+                rollButton.disabled = true;
+            }
+            
+            // Check for big win
+            if (balance >= 500) {
+                messageElement.textContent = "Congratulations! You're a high roller!";
+                messageElement.className = "message win";
+            }
+        }
+        
+        // Increase bet
+        function increaseBet() {
+            if (currentBet < 50 && currentBet < balance) {
+                if (currentBet === 10) currentBet = 20;
+                else if (currentBet === 20) currentBet = 50;
+                updateUI();
+            }
+        }
+        
+        // Decrease bet
+        function decreaseBet() {
+            if (currentBet > 10) {
+                if (currentBet === 50) currentBet = 20;
+                else if (currentBet === 20) currentBet = 10;
+                updateUI();
+            }
+        }
+        
+        // Set bet using chips
+        function setBetWithChip(value) {
+            const betValue = parseInt(value);
+            if (betValue <= balance && betValue >= 10 && betValue <= 50) {
+                currentBet = betValue;
+                updateUI();
+            }
+        }
+        
+        // Event listeners
+        rollButton.addEventListener('click', rollDice);
+        increaseBetButton.addEventListener('click', increaseBet);
+        decreaseBetButton.addEventListener('click', decreaseBet);
+        
+        chips.forEach(chip => {
+            chip.addEventListener('click', () => {
+                setBetWithChip(chip.dataset.value);
+            });
+        });
+        
+        // Initialize the game
+        updateUI();
+    </script>
+</body>
+</html>
