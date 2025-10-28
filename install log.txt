@@ -109,4 +109,3 @@ server {
         deny all;
     }
 }
-sudo ln -s /etc/nginx/sites-available/nai9.com /etc/nginx/sites-enabled
